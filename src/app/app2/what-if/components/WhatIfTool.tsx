@@ -57,8 +57,25 @@ const ScenarioForm = ({
 }) => {
   const { features, id, name, predictedPrice, isLoading, error } = scenario;
 
-  const handleChange = (field: keyof FeatureSet, value: number) => {
-    onChange(id, { [field]: value });
+  const handleChange = (field: keyof FeatureSet, value: number | string) => {
+    if (value === '' || value === null || value === undefined) {
+      return;
+    }
+    const numValue = typeof value === 'string' ? parseFloat(value) : value;
+    if (isNaN(numValue)) return;
+    
+    let min = 0, max = 10000;
+    switch (field) {
+      case 'squareFootage': min = 500; max = 3500; break;
+      case 'bedrooms': min = 1; max = 6; break;
+      case 'bathrooms': min = 1; max = 4; break;
+      case 'yearBuilt': min = 1900; max = 2025; break;
+      case 'lotSize': min = 1000; max = 15000; break;
+      case 'distanceToCityCenter': min = 0; max = 20; break;
+      case 'schoolRating': min = 1; max = 10; break;
+    }
+    const clampedValue = Math.max(min, Math.min(max, numValue));
+    onChange(id, { [field]: clampedValue });
   };
 
   return (
@@ -90,7 +107,7 @@ const ScenarioForm = ({
           switch (field) {
             case 'squareFootage':
               min = 500;
-              max = 5000;
+              max = 3500;
               step = 50;
               break;
             case 'bedrooms':
@@ -134,18 +151,15 @@ const ScenarioForm = ({
                 min={min}
                 max={max}
                 step={step}
-                value={value ?? 0}
+                value={value}
                 onChange={(e) => handleChange(field, parseFloat(e.target.value))}
                 className="flex-1 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer"
               />
               <input
                 type="number"
-                value={value ?? 0}
-                onChange={(e) => handleChange(field, parseFloat(e.target.value))}
+                value={value}
+                onChange={(e) => handleChange(field, e.target.value)}
                 className="w-20 border rounded px-1 py-0.5 text-sm text-right"
-                min={min}
-                max={max}
-                step={step}
               />
             </div>
           );
